@@ -1,59 +1,56 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const Item = require('./models/Produit');
+const express = require("express");
+const mongoose = require("mongoose");
+const Produit = require("./models/Produit");
 
 const app = express();
 const port = 8080;
 
 app.use(express.json());
 
-mongoose.connect('mongodb://localhost:27017/tp_express')
-  .then(() => console.log('Connecté à MongoDB'))
-  .catch(err => console.error('Erreur MongoDB :', err));
+mongoose
+  .connect("mongodb://localhost:27017/tp_express")
+  .then(() => console.log("Connecté à MongoDB"))
+  .catch((err) => console.error("Erreur MongoDB :", err));
 
-
-app.post('/items', async (req, res) => {
+app.post("/items", async (req, res) => {
   try {
     const { nom, prix } = req.body;
     if (!nom || !prix) {
       return res.status(400).json({ message: "nom et prix sont requis" });
     }
 
-    const newItem = new Item({ nom, prix });
-    await newItem.save();
+    const newProduit = new Produit({ nom, prix });
+    await newProduit.save();
 
-    res.status(201).json({ message: "Item créé avec succès", data: newItem });
+    res
+      .status(201)
+      .json({ message: "Produit créé avec succès", data: newProduit });
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
 
-
-
-app.get('/items', async (req, res) => {
+app.get("/items", async (req, res) => {
   try {
-    const items = await Item.find();
-    res.status(200).json({ message: "Liste des items", data: items });
+    const produits = await Produit.find();
+    res.status(200).json({ message: "Liste des produits", data: produits });
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
 
-
-
-app.get('/items/:id', async (req, res) => {
+app.get("/items/:id", async (req, res) => {
   try {
-    const item = await Item.findById(req.params.id);
-    if (!item) return res.status(404).json({ message: "Item non trouvé" });
-    res.status(200).json({ message: "Item trouvé", data: item });
+    const produit = await Produit.findById(req.params.id);
+    if (!produit)
+      return res.status(404).json({ message: "Produit non trouvé" });
+    res.status(200).json({ message: "Produit trouvé", data: produit });
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
 
-
-
-app.put('/items/:id', async (req, res) => {
+app.put("/items/:id", async (req, res) => {
   try {
     const { nom, prix } = req.body;
 
@@ -61,35 +58,36 @@ app.put('/items/:id', async (req, res) => {
       return res.status(400).json({ message: "nom et prix sont requis" });
     }
 
-    const updated = await Item.findByIdAndUpdate(
+    const updated = await Produit.findByIdAndUpdate(
       req.params.id,
       { nom, prix },
-      { new: true, runValidators: true } 
+      { new: true, runValidators: true },
     );
 
-    if (!updated) return res.status(404).json({ message: "Item non trouvé" });
+    if (!updated)
+      return res.status(404).json({ message: "Produit non trouvé" });
 
-    res.status(200).json({ message: "Item modifié avec succès", data: updated });
+    res
+      .status(200)
+      .json({ message: "Produit modifié avec succès", data: updated });
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
 
-
-
-app.delete('/items/:id', async (req, res) => {
+app.delete("/items/:id", async (req, res) => {
   try {
-    const deleted = await Item.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ message: "Item non trouvé" });
-    res.status(200).json({ message: "Item supprimé", data: deleted });
+    const deleted = await Produit.findByIdAndDelete(req.params.id);
+    if (!deleted)
+      return res.status(404).json({ message: "Produit non trouvé" });
+    res.status(200).json({ message: "Produit supprimé", data: deleted });
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
 
-
-app.all('/{*path}', (req, res) => { 
-    res.status(404).json({ message: "Route non trouvée" }); 
+app.all("/{*path}", (req, res) => {
+  res.status(404).json({ message: "Route non trouvée" });
 });
 
 app.listen(port, () => {
